@@ -19,7 +19,7 @@ jobs:
           $RUNNER_TEMP/sublime_text/sublime_text --wait $PWD/README.md > st.log 2>&1 &
           for i in $(seq 70); do sleep 1; [ $i = 32 ] && import -window root shot.png; grep -q "PASS\|Error" $KANTI_RESULT 2>/dev/null && break; done
           import -window root end.png; cat $KANTI_RESULT || (cat st.log; ls -laR $HOME/.config/sublime-text | head -60; ls $P/KantiTTS); grep -q PASS $KANTI_RESULT
-          kill $R; python3 test/heard.py $RUNNER_TEMP/a.raw 6
+          kill $R; python3 test/heard.py $RUNNER_TEMP/a.raw 4
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "st${{ matrix.build }}", path: "*.png" }

@@ -8,5 +8,6 @@ for i, line in enumerate(open(os.path.join(here, "sentences.txt"), encoding="utf
     pcm, h = voice.say(line), 0x811C9DC5
     for b in pcm:
         h = (h ^ b) * 0x01000193 & 0xFFFFFFFF
-    assert want[i] == "%d %d %d" % (i + 1, len(pcm) // 2, h), line
+    if want[i] != "%d %d %d" % (i + 1, len(pcm) // 2, h):
+        raise ValueError(line)
 say("50 of 50 sentences match, sample for sample")
