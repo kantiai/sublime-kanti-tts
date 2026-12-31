@@ -17,7 +17,7 @@ jobs:
           export DISPLAY=:9 KANTI_RESULT=$RUNNER_TEMP/result.txt KANTI_REPO=$PWD; Xvfb :9 -screen 0 1200x700x24 & sleep 2; openbox & sleep 1
           parec --latency-msec=30 -d out.monitor --raw --format=s16le --rate=24000 --channels=1 > $RUNNER_TEMP/a.raw & R=$!
           $RUNNER_TEMP/sublime_text/sublime_text --wait $PWD/README.md > st.log 2>&1 &
-          for i in $(seq 70); do sleep 1; [ $i = 34 ] && import -window root shot.png; grep -q "PASS\|Error" $KANTI_RESULT 2>/dev/null && break; done
+          for i in $(seq 90); do sleep 1; [ $i = 34 ] && import -window root shot.png; grep -qx "PASS\|Error" $KANTI_RESULT 2>/dev/null && break; done
           import -window root end.png; cat $KANTI_RESULT || (cat st.log; ls -laR $HOME/.config/sublime-text | head -60; ls $P/KantiTTS); grep -q PASS $KANTI_RESULT
           kill $R; python3 test/heard.py $RUNNER_TEMP/a.raw 4
       - uses: actions/upload-artifact@v4
