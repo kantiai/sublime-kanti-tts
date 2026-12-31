@@ -5,7 +5,7 @@ on:
 jobs:
   linux:
     runs-on: ubuntu-24.04
-    strategy: { matrix: { build: ["4200", "4152"] }, fail-fast: false }
+    strategy: { matrix: { build: ["4215"] }, fail-fast: false }
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -18,7 +18,7 @@ jobs:
           parec --latency-msec=30 -d out.monitor --raw --format=s16le --rate=24000 --channels=1 > $RUNNER_TEMP/a.raw & R=$!
           $RUNNER_TEMP/sublime_text/sublime_text --wait $PWD/README.md > st.log 2>&1 &
           for i in $(seq 70); do sleep 1; [ $i = 32 ] && import -window root shot.png; grep -q "PASS\|Error" $KANTI_RESULT 2>/dev/null && break; done
-          import -window root end.png; cat $KANTI_RESULT || cat st.log; grep -q PASS $KANTI_RESULT
+          import -window root end.png; cat $KANTI_RESULT || (cat st.log; ls -laR $HOME/.config/sublime-text | head -60; ls $P/KantiTTS); grep -q PASS $KANTI_RESULT
           kill $R; python3 test/heard.py $RUNNER_TEMP/a.raw 6
       - uses: actions/upload-artifact@v4
         if: always()

@@ -10,12 +10,15 @@ import sublime
 RESULT, REPO = os.environ["KANTI_RESULT"], os.environ["KANTI_REPO"]
 
 
-def test():
-    from KantiTTS import kanti_plugin as k
+log = open(RESULT, "w")
+say = lambda *a: print(*a, file=log, flush=True)
+say("test plugin loaded", sys.version.split()[0])
 
-    say = lambda *a: print(*a, file=log, flush=True)
-    log = open(RESULT, "w")
+
+def test():
     try:
+        from KantiTTS import kanti_plugin as k
+
         say("Sublime Text", sublime.version(), "Python", sys.version.split()[0])
         runpy.run_path(os.path.join(REPO, "test", "sentences_check.py"), {"FOLDER": k.FOLDER, "say": say, "voice_module": sys.modules["KantiTTS.kanti_voice"]})
         window = sublime.active_window()
@@ -53,7 +56,7 @@ def test():
         say("PASS")
     except BaseException:
         traceback.print_exc(file=log)
-    log.close()
+        say("Error")
 
 
 def plugin_loaded():
