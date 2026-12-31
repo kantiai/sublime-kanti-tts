@@ -34,7 +34,7 @@ def pieces(text, limit=300):
     """TEXT in pieces of whole sentences, so that a long text starts at once."""
     out = []
     for line in re.split(r"\n+", text):
-        for s in re.split(r"(?<=[.!?])\s+(?=[\"'“‘(]?[A-Z0-9])", " ".join(line.split())):
+        for s in re.split(r"(?<=[.!?])(?<!\b[A-Z]\.)(?<!\b(?:Mr|Ms|Dr|St|Mt)\.)(?<!\bMrs\.)(?<!\bRev\.)(?<!\bProf\.)\s+(?=[\"'“‘(]?[A-Z0-9])", " ".join(line.split())):
             if out and out[-1][1] and len(out[-1][0]) + len(s) < 60:
                 out[-1][0] += " " + s
             else:
