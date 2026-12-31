@@ -1,0 +1,3 @@
+[{ "id": "preferences", "children": [{ "id": "package-settings", "children": [{ "caption": "Kanti Tiny", "children": [
+  { "caption": "Settings", "command": "edit_settings", "args": { "base_file": "${packages}/KantiTTS/KantiTTS.sublime-settings", "default": "// Your settings\n{\n\t$0\n}\n" } }
+] }] }] }]

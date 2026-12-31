@@ -1,0 +1,6 @@
+{
+	"name": "KantiTTS",
+	"details": "https://github.com/kantiai/sublime-kanti-tts",
+	"labels": ["text to speech", "voice", "accessibility", "build system"],
+	"releases": [{ "sublime_text": ">=4107", "tags": true }]
+}

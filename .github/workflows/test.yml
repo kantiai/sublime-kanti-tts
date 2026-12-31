@@ -1,0 +1,25 @@
+name: Test in the real Sublime Text
+on:
+  push: { paths-ignore: ["*.md", "*.png"] }
+  workflow_dispatch:
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    strategy: { matrix: { build: ["4200", "4152"] }, fail-fast: false }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb openbox imagemagick pulseaudio pulseaudio-utils libgtk-3-0 python3 >/dev/null
+          curl -sfL https://download.sublimetext.com/sublime_text_build_${{ matrix.build }}_x64.tar.xz | tar xJ -C $RUNNER_TEMP
+          pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink sink_name=out rate=24000 channels=1 format=s16le; pactl set-default-sink out
+          P=$HOME/.config/sublime-text/Packages; mkdir -p $P/KantiTest $P/User; cp -R $PWD $P/KantiTTS; cp test/in_sublime.py $P/KantiTest/; echo 3.8 > $P/KantiTest/.python-version
+          echo '{"update_check": false, "font_size": 15, "hot_exit": false}' > $P/User/Preferences.sublime-settings
+          export DISPLAY=:9 KANTI_RESULT=$RUNNER_TEMP/result.txt KANTI_REPO=$PWD; Xvfb :9 -screen 0 1200x700x24 & sleep 2; openbox & sleep 1
+          parec --latency-msec=30 -d out.monitor --raw --format=s16le --rate=24000 --channels=1 > $RUNNER_TEMP/a.raw & R=$!
+          $RUNNER_TEMP/sublime_text/sublime_text --wait $PWD/README.md > st.log 2>&1 &
+          for i in $(seq 70); do sleep 1; [ $i = 32 ] && import -window root shot.png; grep -q "PASS\|Error" $KANTI_RESULT 2>/dev/null && break; done
+          import -window root end.png; cat $KANTI_RESULT || cat st.log; grep -q PASS $KANTI_RESULT
+          kill $R; python3 test/heard.py $RUNNER_TEMP/a.raw 6
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "st${{ matrix.build }}", path: "*.png" }

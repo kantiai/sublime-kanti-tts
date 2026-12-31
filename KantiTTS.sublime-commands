@@ -1,0 +1,5 @@
+[
+  { "caption": "Kanti: Read Aloud (selection or paragraph, again to stop)", "command": "kanti_read" },
+  { "caption": "Kanti: Read the First Build Error", "command": "kanti_read_error" },
+  { "caption": "Kanti: Stop", "command": "kanti_stop" }
+]

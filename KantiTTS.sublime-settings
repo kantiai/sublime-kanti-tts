@@ -1,0 +1,8 @@
+{
+  // Say when a build is done, and read its first error.
+  "announce_builds": true,
+  // Builds that are faster than this stay silent.
+  "min_build_seconds": 5,
+  // Another number is another way of saying the same words.
+  "seed": 1592594996
+}
