@@ -71,20 +71,24 @@ class KantiStopCommand(sublime_plugin.ApplicationCommand):
 
 
 class KantiBuilds(sublime_plugin.EventListener):
+    """Watches the build panel. Sublime Text may first ask which build to run, so the clock is the one in the panel."""
+
     turn = 0
 
     def on_window_command(self, window, name, args):
-        if name == "build" and not (args or {}).get("select") and setting("announce_builds", True):
+        if name == "build" and setting("announce_builds", True):
             KantiBuilds.turn += 1
-            turn, start = KantiBuilds.turn, time.time()
-            sublime.set_timeout(lambda: self.wait(window, turn, start), 500)
+            self.wait(window, KantiBuilds.turn, panel_text(window), time.time() + 3 * 3600)
 
-    def wait(self, window, turn, start):
-        text, passed = panel_text(window), time.time() - start
-        if turn != KantiBuilds.turn or passed > 3 * 3600 or "[Cancelled" in text:
-            return
-        done = re.search(r"\[Finished in ([\d.]+)(ms|s)(.*)", text)
-        if not done:
-            return sublime.set_timeout(lambda: self.wait(window, turn, start), 500)
-        if passed >= float(setting("min_build_seconds", 5)):
-            speak("Build failed. " + first_error(text) if "exit code" in done[3] else "Build finished after %d seconds." % round(passed))
+    def wait(self, window, turn, before, until):
+        text = panel_text(window)
+        if text != before:
+            before = None  # The new build has begun.
+            done = re.search(r"\[Finished in ([\d.]+)(ms|s)(.*)", text)
+            if done or "[Cancelled" in text:
+                seconds = float(done[1]) / (1000 if done[2] == "ms" else 1) if done else 0
+                if done and seconds >= float(setting("min_build_seconds", 5)):
+                    speak("Build failed. " + first_error(text) if "exit code" in done[3] else "Build finished after %d seconds." % round(seconds))
+                return
+        if turn == KantiBuilds.turn and time.time() < until:
+            sublime.set_timeout(lambda: self.wait(window, turn, before, until), 300)
